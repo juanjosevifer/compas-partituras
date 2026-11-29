@@ -21,7 +21,33 @@
     <button id="installBtn" class="install-btn" hidden data-i18n="install">Instalar en tablet</button>
   </header>
 
-  <main id="inicio">
+  <main id="inicio">    <section class="account-welcome" aria-labelledby="accountWelcomeTitle">
+      <div class="account-intro">
+        <div class="eyebrow" data-i18n="account_eyebrow">ANTES DE EMPEZAR</div>
+        <h2 id="accountWelcomeTitle" data-i18n="account_title">Crea tu cuenta para colaborar</h2>
+        <p data-i18n="account_requirement">Compás es gratis. Para desbloquear el atril tendrás que enviar dos partituras que puedas compartir y esperar a que se aprueben.</p>
+        <ol>
+          <li data-i18n="account_step1">Crea tu cuenta e inicia sesión.</li>
+          <li data-i18n="account_step2">Envía dos partituras PDF desde «Colaborar».</li>
+          <li data-i18n="account_step3">Cuando se aprueben, podrás abrir tus partituras y usar el atril.</li>
+        </ol>
+      </div>
+      <fieldset id="accountBox" class="account-box">
+        <legend data-i18n="account_legend">Tu cuenta Compás</legend>
+        <label><span data-i18n="email_label">Correo electrónico</span><input id="accountEmail" type="email" autocomplete="username" required /></label>
+        <label><span data-i18n="password_label">Contraseña</span><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required /></label>
+        <label id="displayNameWrap"><span data-i18n="display_name_label">Nombre visible (opcional)</span><input id="displayName" maxlength="80" autocomplete="name" /></label>
+        <div class="account-actions">
+          <button id="signInBtn" type="button" data-i18n="sign_in">Iniciar sesión</button>
+          <button id="signUpBtn" type="button" data-i18n="create_account">Crear cuenta</button>
+          <button id="signOutBtn" type="button" hidden data-i18n="sign_out">Cerrar sesión</button>
+        </div>
+        <p id="accountStatus" class="form-status" role="status" aria-live="polite" data-i18n="account_login_prompt">Crea una cuenta o inicia sesión para enviar partituras.</p>
+        <a id="goContribute" class="account-jump" href="#contribuir" hidden data-i18n="go_contribute">Ir a Colaborar para enviar los PDF →</a>
+        <p id="contributionCount" class="contribution-count" aria-live="polite">Partituras aprobadas: 0 de 2</p>
+      </fieldset>
+    </section>
+
     <section class="hero">
       <div class="hero-copy">
         <div class="eyebrow"><span class="live-dot"></span> <span data-i18n="eyebrow">TU ATRIL DIGITAL</span></div>
@@ -66,20 +92,8 @@
 
     <section class="contribute-section" id="contribuir">
       <div class="contribute-copy"><div class="eyebrow" data-i18n="community">COMUNIDAD COMPÁS</div><h2 data-i18n="share_score">¿Compartes una partitura?</h2><p data-i18n="community_desc">Ayuda a ampliar el repertorio abierto. Solo se aceptan obras que puedas compartir legalmente: dominio público o una licencia que permita su redistribución.</p><div class="review-note"><span>✓</span><div><b data-i18n="review_title">Cada propuesta se revisa</b><small data-i18n="review_desc">Comprobamos atribución, fuente y licencia antes de añadir una obra al catálogo común.</small></div></div></div>
-      <form id="contributeForm" class="contribute-form" novalidate>
-        <fieldset id="accountBox" class="account-box">
-          <legend>Cuenta Compás</legend>
-          <label><span>Correo electrónico</span><input id="accountEmail" type="email" autocomplete="email" required /></label>
-          <label><span>Contraseña</span><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required /></label>
-          <label id="displayNameWrap" hidden><span>Nombre visible (opcional)</span><input id="displayName" maxlength="80" autocomplete="name" /></label>
-          <div class="account-actions">
-            <button id="signInBtn" type="button">Iniciar sesión</button>
-            <button id="signUpBtn" type="button">Crear cuenta</button>
-            <button id="signOutBtn" type="button" hidden>Cerrar sesión</button>
-          </div>
-          <p id="accountStatus" class="form-status" role="status">Conecta una cuenta para enviar propuestas.</p>
-          <p id="contributionCount" class="contribution-count" aria-live="polite">Partituras aprobadas: 0 de 2</p>
-        </fieldset>
+      <form id="contributeForm" class="contribute-form" novalidate>        <p class="submission-help">Primero crea tu cuenta e inicia sesión arriba. Después envía aquí dos partituras PDF distintas, una por propuesta. «Abrir partitura PDF» sirve para leer tus archivos personales y no cuenta como aportación.</p>
+        
         <label><span data-i18n="work_title">Título de la obra</span><input id="contribTitle" required maxlength="120" placeholder="Ej. Preludio en Do mayor" data-i18n-placeholder="title_placeholder" /></label>
         <div class="form-row"><label><span data-i18n="composer">Compositor/a</span><input id="contribComposer" required maxlength="100" placeholder="Nombre del compositor" data-i18n-placeholder="composer_placeholder" /></label><label><span data-i18n="source_link">Fuente o enlace</span><input id="contribSource" required type="url" placeholder="https://…" /></label></div>
         <label><span data-i18n="edition_license">Licencia de la edición</span><select id="contribLicense" required><option value="" data-i18n="select_license">Selecciona una licencia</option><option value="public_domain_es" data-i18n="public_domain">Dominio público verificado en España</option><option value="cc0">Creative Commons CC0</option><option value="cc_by">Creative Commons CC BY</option><option value="cc_by_sa">Creative Commons CC BY-SA</option><option value="other_open" data-i18n="other_license">Otra licencia abierta (indicar en la fuente)</option></select></label>
