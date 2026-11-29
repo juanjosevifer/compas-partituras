@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="contribute.css" />
   <link rel="stylesheet" href="language.css" />
+  <link rel="stylesheet" href="supabase-ui.css" />
   <title>Compás — tu música, sin interrupciones</title>
 </head>
 <body>
@@ -38,6 +39,7 @@
 
     <section class="reader-section" id="mis-partituras">
       <div class="section-heading"><div><div class="eyebrow" data-i18n="your_scores">TU REPERTORIO</div><h2 data-i18n="reader_title">Un atril para tus partituras</h2></div><span class="section-hint" data-i18n="local_files">Tus archivos se quedan en este dispositivo</span></div>
+      <div id="accessGate" class="access-gate" role="status" hidden></div>
       <div class="reader-shell">
         <aside class="reader-tools">
           <div class="file-actions"><label class="upload-btn" for="pdfInput"><span>＋</span> <span data-i18n="open_pdf">Abrir partitura PDF</span></label><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden /><label class="musicxml-btn" for="xmlInput"><span data-i18n="link_xml">Vincular MusicXML</span> <span>→</span></label><input id="xmlInput" type="file" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,application/xml,text/xml" hidden /></div>
@@ -58,19 +60,34 @@
         <a class="catalog-card" href="https://imslp.org/wiki/Main_Page" target="_blank" rel="noopener"><div class="catalog-icon amber">𝄞</div><div class="catalog-type" data-i18n="score_library">BIBLIOTECA DE PARTITURAS</div><h3>IMSLP / Petrucci</h3><p data-i18n="imslp_desc">Gran biblioteca de partituras; el estado de derechos cambia según la obra, la edición y el país. Revisa cada ficha antes de descargar o compartir.</p><span class="catalog-link"><span data-i18n="search_imslp">Buscar en IMSLP</span> <b>→</b></span></a>
         <a class="catalog-card" href="https://www.cpdl.org/wiki/" target="_blank" rel="noopener"><div class="catalog-icon violet">♩</div><div class="catalog-type" data-i18n="choral_repertoire">REPERTORIO CORAL</div><h3>Choral Public Domain Library</h3><p data-i18n="cpdl_desc">Partituras corales y vocales con información de autoría y licencia en las páginas de cada obra.</p><span class="catalog-link"><span data-i18n="explore_cpdl">Explorar CPDL</span> <b>→</b></span></a>
       </div>
+      <div id="sharedScores" class="shared-scores" aria-live="polite"></div>
       <p class="license-note" data-i18n="license_note">Compás enlaza con los catálogos; no descarga ni vuelve a publicar sus archivos. El acceso gratuito no siempre significa que una edición pueda redistribuirse libremente.</p>
     </section>
 
     <section class="contribute-section" id="contribuir">
       <div class="contribute-copy"><div class="eyebrow" data-i18n="community">COMUNIDAD COMPÁS</div><h2 data-i18n="share_score">¿Compartes una partitura?</h2><p data-i18n="community_desc">Ayuda a ampliar el repertorio abierto. Solo se aceptan obras que puedas compartir legalmente: dominio público o una licencia que permita su redistribución.</p><div class="review-note"><span>✓</span><div><b data-i18n="review_title">Cada propuesta se revisa</b><small data-i18n="review_desc">Comprobamos atribución, fuente y licencia antes de añadir una obra al catálogo común.</small></div></div></div>
-      <form id="contributeForm" class="contribute-form">
+      <form id="contributeForm" class="contribute-form" novalidate>
+        <fieldset id="accountBox" class="account-box">
+          <legend>Cuenta Compás</legend>
+          <label><span>Correo electrónico</span><input id="accountEmail" type="email" autocomplete="email" required /></label>
+          <label><span>Contraseña</span><input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required /></label>
+          <label id="displayNameWrap" hidden><span>Nombre visible (opcional)</span><input id="displayName" maxlength="80" autocomplete="name" /></label>
+          <div class="account-actions">
+            <button id="signInBtn" type="button">Iniciar sesión</button>
+            <button id="signUpBtn" type="button">Crear cuenta</button>
+            <button id="signOutBtn" type="button" hidden>Cerrar sesión</button>
+          </div>
+          <p id="accountStatus" class="form-status" role="status">Conecta una cuenta para enviar propuestas.</p>
+          <p id="contributionCount" class="contribution-count" aria-live="polite">Partituras aprobadas: 0 de 2</p>
+        </fieldset>
         <label><span data-i18n="work_title">Título de la obra</span><input id="contribTitle" required maxlength="120" placeholder="Ej. Preludio en Do mayor" data-i18n-placeholder="title_placeholder" /></label>
         <div class="form-row"><label><span data-i18n="composer">Compositor/a</span><input id="contribComposer" required maxlength="100" placeholder="Nombre del compositor" data-i18n-placeholder="composer_placeholder" /></label><label><span data-i18n="source_link">Fuente o enlace</span><input id="contribSource" required type="url" placeholder="https://…" /></label></div>
-        <label><span data-i18n="edition_license">Licencia de la edición</span><select id="contribLicense" required><option value="" data-i18n="select_license">Selecciona una licencia</option><option data-i18n="public_domain">Dominio público verificado en España</option><option>Creative Commons CC0</option><option>Creative Commons CC BY</option><option>Creative Commons CC BY-SA</option><option data-i18n="other_license">Otra licencia abierta (indicar en la fuente)</option></select></label>
+        <label><span data-i18n="edition_license">Licencia de la edición</span><select id="contribLicense" required><option value="" data-i18n="select_license">Selecciona una licencia</option><option value="public_domain_es" data-i18n="public_domain">Dominio público verificado en España</option><option value="cc0">Creative Commons CC0</option><option value="cc_by">Creative Commons CC BY</option><option value="cc_by_sa">Creative Commons CC BY-SA</option><option value="other_open" data-i18n="other_license">Otra licencia abierta (indicar en la fuente)</option></select></label>
         <label class="file-drop"><span data-i18n="pdf_file">Archivo PDF</span><input id="contribPdf" type="file" accept="application/pdf,.pdf" required /><span id="contribFileLabel" data-i18n="select_pdf_size">Selecciona un PDF de hasta 15 MB</span></label>
         <label class="rights-check"><input id="rightsCheck" type="checkbox" required /><span data-i18n="rights_confirm">Confirmo que tengo derecho a compartir esta edición y acepto que se publique gratis si supera la revisión.</span></label>
+        <p id="uploadNotice" class="upload-notice">Al enviar una propuesta, el PDF se sube a Supabase para revisarlo. Tus partituras personales y el audio del micrófono no se suben.</p>
         <button class="primary-btn" type="submit"><span data-i18n="send_proposal">Enviar propuesta</span> <span>→</span></button>
-        <p id="contribStatus" class="form-status" role="status" data-i18n="draft_notice">Los envíos se guardan como borrador en esta tablet. La publicación en el catálogo común requiere conectar el servicio de recepción y revisión.</p>
+        <p id="contribStatus" class="form-status" role="status" data-i18n="draft_notice">Las propuestas se envían a revisión; solo las partituras aprobadas aparecen en el catálogo común.</p>
       </form>
     </section>
 
@@ -78,6 +95,9 @@
   </main>
   <footer><a class="brand" href="#inicio"><span class="brand-mark">𝄞</span><span>compás</span></a><span data-i18n="footer">Hecho para que la música no se detenga.</span><a href="#biblioteca"><span data-i18n="catalogs_licenses">Catálogos y licencias</span> ↑</a></footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase/config.js"></script>
+  <script src="supabase-client.js?v=2"></script>
 </body>
 </html>

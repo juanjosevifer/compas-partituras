@@ -1,6 +1,6 @@
 # Compás
 
-PWA en español pensada para tabletas Android. La partitura PDF y el MusicXML se almacenan únicamente en IndexedDB del navegador local. El micrófono se procesa en el dispositivo; no se graba ni se envía audio.
+PWA multilingüe pensada para tabletas Android. Las partituras PDF y MusicXML que cada persona abre para tocar se almacenan en IndexedDB del navegador local. El micrófono se procesa en el dispositivo; no se graba ni se envía audio. Los PDF enviados voluntariamente como propuestas se suben a Supabase para revisión y, si se aprueban, pasan al catálogo común.
 
 ## Funciones de esta versión
 
@@ -9,7 +9,9 @@ PWA en español pensada para tabletas Android. La partitura PDF y el MusicXML se
 - Detector monofónico de tono mediante Web Audio y seguimiento aproximado de la secuencia.
 - Cambio automático de página según el progreso estimado de notas.
 - Catálogos externos Mutopia, IMSLP y CPDL.
-- Formulario de colaboración que conserva propuestas como borradores locales.
+- Cuentas de usuario y formulario para enviar partituras PDF a revisión en Supabase.
+- Contador de aportaciones aprobadas gestionado por el backend; el lector se desbloquea tras dos aprobaciones.
+- Catálogo común que muestra únicamente propuestas aprobadas.
 - Selector de idioma: español, inglés, francés y alemán.
 - Instalación como PWA desde Chrome para Android.
 
@@ -18,7 +20,10 @@ PWA en español pensada para tabletas Android. La partitura PDF y el MusicXML se
 - Para abrir PDF y usar el micrófono hace falta HTTPS y conexión a Internet (PDF.js se carga desde CDN). La pantalla de la aplicación puede quedar en caché; el motor PDF y las fuentes web requieren conexión.
 - El seguimiento es una primera aproximación monofónica. Funciona mejor con la melodía principal tocada con claridad; no es todavía un sistema robusto de alineación polifónica para piano con pedal, acompañamiento o ruido ambiental.
 - Para vincular una partitura, el PDF y el MusicXML deben ser de la misma edición. El cambio de página estima la ubicación proporcional de las notas, no lee automáticamente los saltos de sistema impresos en el PDF.
-- La sección de colaboración todavía guarda borradores solo en el navegador. El requisito de aportar dos partituras aceptadas antes de usar la app aún no está activo: para aplicarlo de forma verificable hacen falta cuentas o identidad de usuario, un backend compartido, almacenamiento de archivos y revisión de licencias. GitHub Pages por sí solo no puede aceptar ni validar esos envíos.
+- Hay que crear el proyecto Supabase gratuito, ejecutar `supabase/migrations/202611290001_compas_backend.sql` y rellenar `supabase/config.js` con la URL del proyecto y la clave pública. Sin esa configuración la lectura permanece bloqueada por seguridad.
+- Cada propuesta requiere revisión manual en Supabase Studio. La revisión debe confirmar que el PDF contiene una partitura y que esa edición puede redistribuirse legalmente. El PDF se valida por tipo, tamaño y firma básica antes de enviarlo; eso no sustituye la revisión humana.
+- Supabase calcula las dos aprobaciones desde los registros del usuario; la página no permite modificar ese contador. Como en cualquier aplicación web estática, una persona experta podría modificar el código que ejecuta en su propio navegador, pero no puede falsificar aprobaciones en el backend.
+- El plan gratuito de Supabase tiene límites de almacenamiento y puede pausar proyectos con poca actividad. Comprueba sus límites actuales antes de depender de él para un uso público continuo.
 - El catálogo enlaza a sitios externos; cada archivo tiene condiciones de uso propias. Comprueba la licencia antes de redistribuir una partitura.
 
 ## Publicación
