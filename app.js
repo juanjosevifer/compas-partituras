@@ -4,7 +4,7 @@
   const pdfInput = $('pdfInput'), xmlInput = $('xmlInput');
   let pdfDoc = null, page = 1, pageCount = 0, pdfBlob = null, pdfUrl = null;
   let expected = [], cursor = 0, audioCtx = null, analyser = null, micStream = null, listening = false;
-  let lastMidi = null, samePitchCount = 0, lastAcceptedAt = 0, renderToken = 0;
+  let lastMidi = null, samePitchCount = 0, lastAcceptedAt = 0, lastMicTick = 0, renderToken = 0;
   const noteNames = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 
   if (window.pdfjsLib) {
@@ -167,6 +167,9 @@
   }
   function listenLoop() {
     if (!listening || !analyser) return;
+    const now = performance.now();
+    if (now - lastMicTick < 65) { requestAnimationFrame(listenLoop); return; }
+    lastMicTick = now;
     const buf = new Float32Array(analyser.fftSize);
     analyser.getFloatTimeDomainData(buf);
     const frequency = autoCorrelate(buf, audioCtx.sampleRate);
@@ -186,13 +189,22 @@
     let start = 0, end = buf.length - 1;
     while (start < end && Math.abs(buf[start]) < .15) start++;
     while (end > start && Math.abs(buf[end]) < .15) end--;
-    const signal = buf.slice(start, end + 1), size = signal.length;
-    const correlations = new Float32Array(size);
-    for (let lag = 0; lag < size; lag++) { let sum = 0; for (let i = 0; i < size - lag; i++) sum += signal[i] * signal[i + lag]; correlations[lag] = sum; }
-    let lag = 2; while (lag < size - 1 && correlations[lag] > correlations[lag + 1]) lag++;
-    let best = lag; for (let i = lag; i < size; i++) if (correlations[i] > correlations[best]) best = i;
-    if (best <= 0 || correlations[best] / correlations[0] < .72) return -1;
-    const a = correlations[best - 1], b = correlations[best], c = correlations[best + 1];
+    const signal = buf.subarray(start, end + 1), size = signal.length;
+    const minLag = Math.max(2, Math.floor(sampleRate / 1200));
+    const maxLag = Math.min(Math.ceil(sampleRate / 55), Math.floor(size / 2));
+    if (maxLag <= minLag) return -1;
+    const correlations = new Float32Array(maxLag - minLag + 1);
+    let energy = 0;
+    for (let i = 0; i < size; i += 2) energy += signal[i] * signal[i];
+    let best = minLag, bestValue = -Infinity;
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let sum = 0;
+      for (let i = 0; i < size - lag; i += 2) sum += signal[i] * signal[i + lag];
+      correlations[lag - minLag] = sum;
+      if (sum > bestValue) { bestValue = sum; best = lag; }
+    }
+    if (bestValue / energy < .72) return -1;
+    const a = correlations[Math.max(0, best - minLag - 1)], b = correlations[best - minLag], c = correlations[Math.min(correlations.length - 1, best - minLag + 1)];
     const shift = .5 * (a - c) / (a - 2 * b + c);
     return sampleRate / (best + shift);
   }
