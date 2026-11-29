@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es-ES">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -9,72 +9,74 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="contribute.css" />
+  <link rel="stylesheet" href="language.css" />
   <title>Compás — tu música, sin interrupciones</title>
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#inicio" aria-label="Compás, inicio"><span class="brand-mark">𝄞</span><span>compás</span></a>
-    <nav><a href="#mis-partituras">Mis partituras</a><a href="#biblioteca">Biblioteca</a><a href="#contribuir">Colaborar</a></nav>
-    <button id="installBtn" class="install-btn" hidden>Instalar en tablet</button>
+    <nav><a href="#mis-partituras" data-i18n="nav_scores">Mis partituras</a><a href="#biblioteca" data-i18n="nav_library">Biblioteca</a><a href="#contribuir" data-i18n="nav_contribute">Colaborar</a></nav>
+    <label class="language-control"><span aria-hidden="true">◎</span><select id="languageSelect" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
+    <button id="installBtn" class="install-btn" hidden data-i18n="install">Instalar en tablet</button>
   </header>
 
   <main id="inicio">
     <section class="hero">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="live-dot"></span> TU ATRIL DIGITAL</div>
-        <h1>Sigue tocando.<br><em>Compás pasa página.</em></h1>
-        <p>Abre tu partitura, activa el micrófono y deja que la música marque el paso. Diseñado para tocar con las manos libres.</p>
-        <div class="hero-actions"><a class="primary-btn" href="#mis-partituras">Abrir mis partituras <span>↗</span></a><a class="text-link" href="#como-funciona">Cómo funciona <span>↓</span></a></div>
-        <div class="privacy-note"><span>◉</span> El audio se analiza en tu dispositivo; no se graba ni se sube.</div>
+        <div class="eyebrow"><span class="live-dot"></span> <span data-i18n="eyebrow">TU ATRIL DIGITAL</span></div>
+        <h1><span data-i18n="hero_title">Sigue tocando.</span><br><em data-i18n="hero_em">Compás pasa página.</em></h1>
+        <p data-i18n="hero_desc">Abre tu partitura, activa el micrófono y deja que la música marque el paso. Diseñado para tocar con las manos libres.</p>
+        <div class="hero-actions"><a class="primary-btn" href="#mis-partituras"><span data-i18n="hero_open">Abrir mis partituras</span> <span>→</span></a><a class="text-link" href="#como-funciona"><span data-i18n="how_link">Cómo funciona</span> <span>↓</span></a></div>
+        <div class="privacy-note"><span>◉</span> <span data-i18n="privacy">El audio se analiza en tu dispositivo; no se graba ni se sube.</span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
         <div class="music-card back-card"><div class="card-caption">SONATA EN DO · MOZART</div><div class="staff faint"><span>𝄞</span><i>♪</i><i>♫</i><i>♩</i></div></div>
-        <div class="music-card front-card"><div class="card-top"><span>CLARO DE LUNA</span><span class="page-chip">1 / 3</span></div><div class="staff"><span class="clef">𝄞</span><i class="n1">♪</i><i class="n2">♩</i><i class="n3">♫</i><i class="n4">♬</i></div><div class="staff second"><span class="clef">𝄢</span><i>♩</i><i>♪</i><i>♫</i></div><div class="turn-line"><span></span><b>Escuchando tu interpretación</b><span class="meter"><i></i></span></div></div>
+        <div class="music-card front-card"><div class="card-top"><span>CLARO DE LUNA</span><span class="page-chip">1 / 3</span></div><div class="staff"><span class="clef">𝄞</span><i class="n1">♪</i><i class="n2">♩</i><i class="n3">♫</i><i class="n4">♬</i></div><div class="staff second"><span class="clef">𝄢</span><i>♩</i><i>♪</i><i>♫</i></div><div class="turn-line"><span></span><b data-i18n="art_listening">Escuchando tu interpretación</b><span class="meter"><i></i></span></div></div>
         <div class="floating-note">♪</div>
       </div>
     </section>
 
     <section class="reader-section" id="mis-partituras">
-      <div class="section-heading"><div><div class="eyebrow">TU REPERTORIO</div><h2>Un atril para tus partituras</h2></div><span class="section-hint">Tus archivos se quedan en este dispositivo</span></div>
+      <div class="section-heading"><div><div class="eyebrow" data-i18n="your_scores">TU REPERTORIO</div><h2 data-i18n="reader_title">Un atril para tus partituras</h2></div><span class="section-hint" data-i18n="local_files">Tus archivos se quedan en este dispositivo</span></div>
       <div class="reader-shell">
         <aside class="reader-tools">
-          <div class="file-actions"><label class="upload-btn" for="pdfInput"><span>＋</span> Abrir partitura PDF</label><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden /><label class="musicxml-btn" for="xmlInput">Vincular MusicXML <span>↗</span></label><input id="xmlInput" type="file" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,application/xml,text/xml" hidden /></div>
-          <div class="active-score"><div class="score-icon">♫</div><div><strong id="scoreTitle">Ninguna partitura abierta</strong><small id="scoreMeta">Elige un PDF para empezar</small></div></div>
-          <div class="listen-box"><div class="listen-head"><span class="listen-led" id="listenLed"></span><strong id="listenStatus">Modo escucha</strong></div><p id="listenHelp">Vincula el MusicXML de esta obra para que Compás pueda seguir las notas.</p><button id="listenBtn" class="listen-btn" disabled>Activar micrófono</button><div class="pitch-readout"><span id="pitchName">—</span><span id="pitchHz">Esperando partitura</span></div><div class="progress-track"><div id="progressFill"></div></div><div class="progress-meta"><span>Progreso estimado</span><span id="progressPct">0%</span></div></div>
-          <div class="controls"><button id="prevBtn" aria-label="Página anterior">←</button><span><b id="pageCurrent">—</b><i> / </i><span id="pageTotal">—</span></span><button id="nextBtn" aria-label="Página siguiente">→</button><button id="fullBtn" class="fullscreen-btn">⛶</button></div>
-          <div class="auto-row"><div><b>Pasar páginas automáticamente</b><small>Al avanzar por la música</small></div><label class="switch"><input id="autoToggle" type="checkbox" checked /><span></span></label></div>
-          <p class="reader-footnote">El reconocimiento funciona mejor con melodías claras y un instrumento cerca de la tablet. Para interpretar PDFs, acompáñalos con el MusicXML de la misma edición.</p>
+          <div class="file-actions"><label class="upload-btn" for="pdfInput"><span>＋</span> <span data-i18n="open_pdf">Abrir partitura PDF</span></label><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden /><label class="musicxml-btn" for="xmlInput"><span data-i18n="link_xml">Vincular MusicXML</span> <span>→</span></label><input id="xmlInput" type="file" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,application/xml,text/xml" hidden /></div>
+          <div class="active-score"><div class="score-icon">♫</div><div><strong id="scoreTitle" data-i18n="no_score">Ninguna partitura abierta</strong><small id="scoreMeta" data-i18n="choose_pdf">Elige un PDF para empezar</small></div></div>
+          <div class="listen-box"><div class="listen-head"><span class="listen-led" id="listenLed"></span><strong id="listenStatus" data-i18n="listen_mode">Modo escucha</strong></div><p id="listenHelp" data-i18n="link_xml_help">Vincula el MusicXML de esta obra para que Compás pueda seguir las notas.</p><button id="listenBtn" class="listen-btn" disabled data-i18n="activate_mic">Activar micrófono</button><div class="pitch-readout"><span id="pitchName">—</span><span id="pitchHz" data-i18n="waiting_score">Esperando partitura</span></div><div class="progress-track"><div id="progressFill"></div></div><div class="progress-meta"><span data-i18n="progress">Progreso estimado</span><span id="progressPct">0%</span></div></div>
+          <div class="controls"><button id="prevBtn" aria-label="Página anterior" data-i18n-aria="previous_page">←</button><span><b id="pageCurrent">—</b><i> / </i><span id="pageTotal">—</span></span><button id="nextBtn" aria-label="Página siguiente" data-i18n-aria="next_page">→</button><button id="fullBtn" class="fullscreen-btn">⛶</button></div>
+          <div class="auto-row"><div><b data-i18n="auto_turn">Pasar páginas automáticamente</b><small data-i18n="while_playing">Al avanzar por la música</small></div><label class="switch"><input id="autoToggle" type="checkbox" checked /><span></span></label></div>
+          <p class="reader-footnote"><span data-i18n="reader_note">El reconocimiento funciona mejor con melodías claras y un instrumento cerca de la tablet. Para interpretar PDFs, acompáñalos con el MusicXML de la misma edición.</span></p>
         </aside>
-        <div class="score-stage" id="scoreStage"><div class="empty-state" id="emptyState"><div class="empty-symbol">𝄞</div><h3>Tu próxima página empieza aquí</h3><p>Abre un PDF desde la tablet. Puedes vincular su MusicXML para activar el seguimiento de notas y el cambio automático de página.</p><label class="upload-btn" for="pdfInput">Elegir una partitura</label></div><canvas id="pdfCanvas" hidden></canvas><div class="pdf-loading" id="pdfLoading" hidden>Cargando partitura…</div></div>
+        <div class="score-stage" id="scoreStage"><div class="empty-state" id="emptyState"><div class="empty-symbol">𝄞</div><h3 data-i18n="empty_title">Tu próxima página empieza aquí</h3><p><span data-i18n="empty_desc">Abre un PDF desde la tablet. Puedes vincular su MusicXML para activar el seguimiento de notas y el cambio automático de página.</span></p><label class="upload-btn" for="pdfInput"><span data-i18n="choose_score">Elegir una partitura</span></label></div><canvas id="pdfCanvas" hidden></canvas><div class="pdf-loading" id="pdfLoading" hidden>Cargando partitura…</div></div>
       </div>
     </section>
 
     <section class="library-section" id="biblioteca">
-      <div class="section-heading"><div><div class="eyebrow">REPERTORIO ABIERTO</div><h2>Partituras gratuitas para descubrir</h2></div><span class="section-hint">Catálogos externos con licencias y condiciones propias</span></div>
+      <div class="section-heading"><div><div class="eyebrow" data-i18n="open_repertoire">REPERTORIO ABIERTO</div><h2 data-i18n="free_scores">Partituras gratuitas para descubrir</h2></div><span class="section-hint" data-i18n="external_catalogs">Catálogos externos con licencias y condiciones propias</span></div>
       <div class="catalog-grid">
-        <a class="catalog-card" href="https://www.mutopiaproject.org/" target="_blank" rel="noopener"><div class="catalog-icon green">♬</div><div class="catalog-type">DOMINIO PÚBLICO · CREATIVE COMMONS</div><h3>Mutopia Project</h3><p>Ediciones descargables de música clásica. Permite descargar, imprimir, interpretar y compartir según la licencia de cada edición.</p><span class="catalog-link">Explorar Mutopia <b>↗</b></span></a>
-        <a class="catalog-card" href="https://imslp.org/wiki/Main_Page" target="_blank" rel="noopener"><div class="catalog-icon amber">𝄞</div><div class="catalog-type">BIBLIOTECA DE PARTITURAS</div><h3>IMSLP / Petrucci</h3><p>Gran biblioteca de partituras; el estado de derechos cambia según la obra, la edición y el país. Revisa cada ficha antes de descargar o compartir.</p><span class="catalog-link">Buscar en IMSLP <b>↗</b></span></a>
-        <a class="catalog-card" href="https://www.cpdl.org/wiki/" target="_blank" rel="noopener"><div class="catalog-icon violet">♩</div><div class="catalog-type">REPERTORIO CORAL</div><h3>Choral Public Domain Library</h3><p>Partituras corales y vocales con información de autoría y licencia en las páginas de cada obra.</p><span class="catalog-link">Explorar CPDL <b>↗</b></span></a>
+        <a class="catalog-card" href="https://www.mutopiaproject.org/" target="_blank" rel="noopener"><div class="catalog-icon green">♬</div><div class="catalog-type" data-i18n="open_license">DOMINIO PÚBLICO · CREATIVE COMMONS</div><h3>Mutopia Project</h3><p data-i18n="mutopia_desc">Ediciones descargables de música clásica. Permite descargar, imprimir, interpretar y compartir según la licencia de cada edición.</p><span class="catalog-link"><span data-i18n="explore_mutopia">Explorar Mutopia</span> <b>→</b></span></a>
+        <a class="catalog-card" href="https://imslp.org/wiki/Main_Page" target="_blank" rel="noopener"><div class="catalog-icon amber">𝄞</div><div class="catalog-type" data-i18n="score_library">BIBLIOTECA DE PARTITURAS</div><h3>IMSLP / Petrucci</h3><p data-i18n="imslp_desc">Gran biblioteca de partituras; el estado de derechos cambia según la obra, la edición y el país. Revisa cada ficha antes de descargar o compartir.</p><span class="catalog-link"><span data-i18n="search_imslp">Buscar en IMSLP</span> <b>→</b></span></a>
+        <a class="catalog-card" href="https://www.cpdl.org/wiki/" target="_blank" rel="noopener"><div class="catalog-icon violet">♩</div><div class="catalog-type" data-i18n="choral_repertoire">REPERTORIO CORAL</div><h3>Choral Public Domain Library</h3><p data-i18n="cpdl_desc">Partituras corales y vocales con información de autoría y licencia en las páginas de cada obra.</p><span class="catalog-link"><span data-i18n="explore_cpdl">Explorar CPDL</span> <b>→</b></span></a>
       </div>
-      <p class="license-note">Compás enlaza con los catálogos; no descarga ni vuelve a publicar sus archivos. El acceso gratuito no siempre significa que una edición pueda redistribuirse libremente.</p>
+      <p class="license-note" data-i18n="license_note">Compás enlaza con los catálogos; no descarga ni vuelve a publicar sus archivos. El acceso gratuito no siempre significa que una edición pueda redistribuirse libremente.</p>
     </section>
 
     <section class="contribute-section" id="contribuir">
-      <div class="contribute-copy"><div class="eyebrow">COMUNIDAD COMPÁS</div><h2>¿Compartes una partitura?</h2><p>Ayuda a ampliar el repertorio abierto. Solo se aceptan obras que puedas compartir legalmente: dominio público o una licencia que permita su redistribución.</p><div class="review-note"><span>✓</span><div><b>Cada propuesta se revisa</b><small>Comprobamos atribución, fuente y licencia antes de añadir una obra al catálogo común.</small></div></div></div>
+      <div class="contribute-copy"><div class="eyebrow" data-i18n="community">COMUNIDAD COMPÁS</div><h2 data-i18n="share_score">¿Compartes una partitura?</h2><p data-i18n="community_desc">Ayuda a ampliar el repertorio abierto. Solo se aceptan obras que puedas compartir legalmente: dominio público o una licencia que permita su redistribución.</p><div class="review-note"><span>✓</span><div><b data-i18n="review_title">Cada propuesta se revisa</b><small data-i18n="review_desc">Comprobamos atribución, fuente y licencia antes de añadir una obra al catálogo común.</small></div></div></div>
       <form id="contributeForm" class="contribute-form">
-        <label>Título de la obra<input id="contribTitle" required maxlength="120" placeholder="Ej. Preludio en Do mayor" /></label>
-        <div class="form-row"><label>Compositor/a<input id="contribComposer" required maxlength="100" placeholder="Nombre del compositor" /></label><label>Fuente o enlace<input id="contribSource" required type="url" placeholder="https://…" /></label></div>
-        <label>Licencia de la edición<select id="contribLicense" required><option value="">Selecciona una licencia</option><option>Dominio público verificado en España</option><option>Creative Commons CC0</option><option>Creative Commons CC BY</option><option>Creative Commons CC BY-SA</option><option>Otra licencia abierta (indicar en la fuente)</option></select></label>
-        <label class="file-drop">Archivo PDF<input id="contribPdf" type="file" accept="application/pdf,.pdf" required /><span id="contribFileLabel">Selecciona un PDF de hasta 15 MB</span></label>
-        <label class="rights-check"><input id="rightsCheck" type="checkbox" required /><span>Confirmo que tengo derecho a compartir esta edición y acepto que se publique gratis si supera la revisión.</span></label>
-        <button class="primary-btn" type="submit">Enviar propuesta <span>↗</span></button>
-        <p id="contribStatus" class="form-status" role="status">Los envíos se guardan como borrador en esta tablet. La publicación en el catálogo común requiere conectar el servicio de recepción y revisión.</p>
+        <label><span data-i18n="work_title">Título de la obra</span><input id="contribTitle" required maxlength="120" placeholder="Ej. Preludio en Do mayor" data-i18n-placeholder="title_placeholder" /></label>
+        <div class="form-row"><label><span data-i18n="composer">Compositor/a</span><input id="contribComposer" required maxlength="100" placeholder="Nombre del compositor" data-i18n-placeholder="composer_placeholder" /></label><label><span data-i18n="source_link">Fuente o enlace</span><input id="contribSource" required type="url" placeholder="https://…" /></label></div>
+        <label><span data-i18n="edition_license">Licencia de la edición</span><select id="contribLicense" required><option value="" data-i18n="select_license">Selecciona una licencia</option><option data-i18n="public_domain">Dominio público verificado en España</option><option>Creative Commons CC0</option><option>Creative Commons CC BY</option><option>Creative Commons CC BY-SA</option><option data-i18n="other_license">Otra licencia abierta (indicar en la fuente)</option></select></label>
+        <label class="file-drop"><span data-i18n="pdf_file">Archivo PDF</span><input id="contribPdf" type="file" accept="application/pdf,.pdf" required /><span id="contribFileLabel" data-i18n="select_pdf_size">Selecciona un PDF de hasta 15 MB</span></label>
+        <label class="rights-check"><input id="rightsCheck" type="checkbox" required /><span data-i18n="rights_confirm">Confirmo que tengo derecho a compartir esta edición y acepto que se publique gratis si supera la revisión.</span></label>
+        <button class="primary-btn" type="submit"><span data-i18n="send_proposal">Enviar propuesta</span> <span>→</span></button>
+        <p id="contribStatus" class="form-status" role="status" data-i18n="draft_notice">Los envíos se guardan como borrador en esta tablet. La publicación en el catálogo común requiere conectar el servicio de recepción y revisión.</p>
       </form>
     </section>
 
-    <section class="how-section" id="como-funciona"><div class="eyebrow">SENCILLO, COMO DEBE SER</div><h2>De la primera nota a la última página</h2><div class="steps"><div><span>01</span><h3>Abre tu PDF</h3><p>Usa una partitura que ya tengas. El archivo se abre localmente en la tablet.</p></div><div><span>02</span><h3>Vincula el MusicXML</h3><p>Permite comparar las notas escritas con las que detecta el micrófono.</p></div><div><span>03</span><h3>Toca. Compás te sigue</h3><p>Activa la escucha y la página avanza conforme progresa la melodía.</p></div></div></section>
+    <section class="how-section" id="como-funciona"><div class="eyebrow" data-i18n="simple">SENCILLO, COMO DEBE SER</div><h2 data-i18n="steps_title">De la primera nota a la última página</h2><div class="steps"><div><span>01</span><h3 data-i18n="step1_title">Abre tu PDF</h3><p data-i18n="step1_desc">Usa una partitura que ya tengas. El archivo se abre localmente en la tablet.</p></div><div><span>02</span><h3 data-i18n="step2_title">Vincula el MusicXML</h3><p data-i18n="step2_desc">Permite comparar las notas escritas con las que detecta el micrófono.</p></div><div><span>03</span><h3 data-i18n="step3_title">Toca. Compás te sigue</h3><p data-i18n="step3_desc">Activa la escucha y la página avanza conforme progresa la melodía.</p></div></div></section>
   </main>
-  <footer><a class="brand" href="#inicio"><span class="brand-mark">𝄞</span><span>compás</span></a><span>Hecho para que la música no se detenga.</span><a href="#biblioteca">Catálogos y licencias ↑</a></footer>
+  <footer><a class="brand" href="#inicio"><span class="brand-mark">𝄞</span><span>compás</span></a><span data-i18n="footer">Hecho para que la música no se detenga.</span><a href="#biblioteca"><span data-i18n="catalogs_licenses">Catálogos y licencias</span> ↑</a></footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="app.js"></script>
 </body>

@@ -10,6 +10,7 @@ PWA en español pensada para tabletas Android. La partitura PDF y el MusicXML se
 - Cambio automático de página según el progreso estimado de notas.
 - Catálogos externos Mutopia, IMSLP y CPDL.
 - Formulario de colaboración que conserva propuestas como borradores locales.
+- Selector de idioma: español, inglés, francés y alemán.
 - Instalación como PWA desde Chrome para Android.
 
 ## Límites conocidos
@@ -17,7 +18,7 @@ PWA en español pensada para tabletas Android. La partitura PDF y el MusicXML se
 - Para abrir PDF y usar el micrófono hace falta HTTPS y conexión a Internet (PDF.js se carga desde CDN). La pantalla de la aplicación puede quedar en caché; el motor PDF y las fuentes web requieren conexión.
 - El seguimiento es una primera aproximación monofónica. Funciona mejor con la melodía principal tocada con claridad; no es todavía un sistema robusto de alineación polifónica para piano con pedal, acompañamiento o ruido ambiental.
 - Para vincular una partitura, el PDF y el MusicXML deben ser de la misma edición. El cambio de página estima la ubicación proporcional de las notas, no lee automáticamente los saltos de sistema impresos en el PDF.
-- La sección de colaboración no publica archivos. Sus borradores quedan solo en el navegador de quien los añadió. Para recibir y compartir propuestas entre usuarios hacen falta una API, almacenamiento de archivos, revisión de licencias y protección frente a abusos.
+- La sección de colaboración todavía guarda borradores solo en el navegador. El requisito de aportar dos partituras aceptadas antes de usar la app aún no está activo: para aplicarlo de forma verificable hacen falta cuentas o identidad de usuario, un backend compartido, almacenamiento de archivos y revisión de licencias. GitHub Pages por sí solo no puede aceptar ni validar esos envíos.
 - El catálogo enlaza a sitios externos; cada archivo tiene condiciones de uso propias. Comprueba la licencia antes de redistribuir una partitura.
 
 ## Publicación

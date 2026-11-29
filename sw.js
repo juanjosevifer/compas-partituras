@@ -1,5 +1,5 @@
-const CACHE = 'compas-shell-v2';
-const FILES = ['./','./index.html','./styles.css','./contribute.css','./app.js','./manifest.webmanifest','./icon.svg'];
+const CACHE = 'compas-shell-v3';
+const FILES = ['./','./index.html','./styles.css','./contribute.css','./language.css','./app.js','./manifest.webmanifest','./icon.svg'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES))));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))));
 self.addEventListener('fetch', event => {
