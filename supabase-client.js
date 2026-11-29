@@ -2,7 +2,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const copy = {
-    es: { setup:'Supabase todavía no está configurado. La lectura permanece bloqueada hasta conectar el backend.', login:'Inicia sesión o crea una cuenta para enviar partituras.', logged:'Sesión iniciada.', signedOut:'Sesión cerrada.', verify:'Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.', count:'Partituras aprobadas: {n} de 2', unlocked:'Ya tienes acceso a Compás.', locked:'Para desbloquear el atril hacen falta dos partituras aprobadas. Puedes enviar propuestas abajo.', needLogin:'Inicia sesión para enviar una propuesta.', badPdf:'El archivo no parece un PDF válido.', uploaded:'Propuesta enviada. Queda pendiente de revisión.', uploadError:'No se pudo enviar la propuesta. Comprueba tu conexión e inténtalo de nuevo.', noCatalog:'Aún no hay partituras aprobadas en el catálogo común.', open:'Abrir partitura', refresh:'Actualizar estado', signIn:'Iniciar sesión', signUp:'Crear cuenta', signOut:'Cerrar sesión', account:'Cuenta Compás', readError:'No se pudo consultar tu estado. Vuelve a iniciar sesión o actualiza.' },
+    es: { setup:'Supabase todavía no está configurado. La lectura permanece bloqueada hasta conectar el backend.', login:'Inicia sesión o crea una cuenta para enviar partituras.', logged:'Sesión iniciada.', signedOut:'Sesión cerrada.', verify:'Cuenta creada. Revisa tu correo para confirmar la dirección y luego inicia sesión.', count:'Partituras aprobadas: {n} de 2', unlocked:'Ya tienes acceso a Compás.', locked:'Para desbloquear el atril hacen falta dos partituras aprobadas. Puedes enviar propuestas abajo.', needLogin:'Inicia sesión para enviar una propuesta.', badPdf:'El archivo no parece un PDF válido.', uploaded:'Propuesta enviada. Queda pendiente de revisión.', uploadError:'No se pudo enviar la propuesta. Comprueba tu conexión e inténtalo de nuevo.', noCatalog:'Aún no hay partituras aprobadas en el catálogo común.', open:'Abrir partitura', refresh:'Actualizar estado', signIn:'Iniciar sesión', signUp:'Crear cuenta', signOut:'Cerrar sesión', account:'Cuenta Compás', readError:'No se pudo consultar tu estado. Vuelve a iniciar sesión o actualiza.', rateLimit:'Supabase ha alcanzado el límite de correos de prueba: 2 por hora para todo el proyecto. No pulses «Crear cuenta» repetidamente. Espera a que se restablezca o configura un servidor SMTP propio en Supabase.' },
     en: { setup:'Supabase is not configured yet. Reading stays locked until the backend is connected.', login:'Sign in or create an account to submit scores.', logged:'Signed in.', signedOut:'Signed out.', verify:'Account created. Check your email to confirm the address, then sign in.', count:'Approved scores: {n} of 2', unlocked:'You now have access to Compás.', locked:'Two approved scores are required to unlock the music stand. You can submit proposals below.', needLogin:'Sign in to submit a proposal.', badPdf:'This file does not appear to be a valid PDF.', uploaded:'Proposal submitted. It is awaiting review.', uploadError:'The proposal could not be submitted. Check your connection and try again.', noCatalog:'There are no approved scores in the shared catalog yet.', open:'Open score', refresh:'Refresh status', signIn:'Sign in', signUp:'Create account', signOut:'Sign out', account:'Compás account', readError:'Could not retrieve your status. Sign in again or refresh.' },
     fr: { setup:'Supabase n’est pas encore configuré. La lecture reste verrouillée jusqu’à la connexion du service.', login:'Connectez-vous ou créez un compte pour proposer des partitions.', logged:'Session ouverte.', signedOut:'Session fermée.', verify:'Compte créé. Vérifiez votre courriel puis connectez-vous.', count:'Partitions approuvées : {n} sur 2', unlocked:'Vous avez maintenant accès à Compás.', locked:'Deux partitions approuvées sont nécessaires pour débloquer le pupitre. Vous pouvez envoyer des propositions ci-dessous.', needLogin:'Connectez-vous pour proposer une partition.', badPdf:'Ce fichier ne semble pas être un PDF valide.', uploaded:'Proposition envoyée. Elle est en attente de vérification.', uploadError:'Échec de l’envoi. Vérifiez la connexion et réessayez.', noCatalog:'Aucune partition approuvée dans le catalogue commun pour le moment.', open:'Ouvrir la partition', refresh:'Actualiser le statut', signIn:'Connexion', signUp:'Créer un compte', signOut:'Déconnexion', account:'Compte Compás', readError:'Impossible de lire votre statut. Reconnectez-vous ou actualisez.' },
     de: { setup:'Supabase ist noch nicht eingerichtet. Das Notenlesen bleibt gesperrt, bis das Backend verbunden ist.', login:'Melden Sie sich an oder erstellen Sie ein Konto, um Noten einzureichen.', logged:'Angemeldet.', signedOut:'Abgemeldet.', verify:'Konto erstellt. Bestätigen Sie Ihre E-Mail-Adresse und melden Sie sich dann an.', count:'Genehmigte Noten: {n} von 2', unlocked:'Sie haben jetzt Zugriff auf Compás.', locked:'Zum Freischalten sind zwei genehmigte Noten erforderlich. Sie können unten Vorschläge einreichen.', needLogin:'Melden Sie sich an, um Noten einzureichen.', badPdf:'Diese Datei scheint kein gültiges PDF zu sein.', uploaded:'Vorschlag gesendet. Er wartet auf Prüfung.', uploadError:'Vorschlag konnte nicht gesendet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.', noCatalog:'Noch keine genehmigten Noten im gemeinsamen Katalog.', open:'Noten öffnen', refresh:'Status aktualisieren', signIn:'Anmelden', signUp:'Konto erstellen', signOut:'Abmelden', account:'Compás-Konto', readError:'Status konnte nicht abgerufen werden. Melden Sie sich erneut an oder aktualisieren Sie.' }
@@ -77,7 +77,7 @@
     const password = $('accountPassword').value;
     if (!email || !password) return setStatus(t('login'), true);
     const { data, error } = await client.auth.signInWithPassword({ email, password });
-    if (error) return setStatus(error.message, true);
+    if (error) { const detail = String(error.code || '') + ' ' + String(error.message || ''); return setStatus(/email rate limit exceeded|over_email_send_rate_limit/i.test(detail) ? t('rateLimit') : error.message, true); }
     setSignedInUI(data.user);
     setStatus(t('logged'));
     await refreshStatus();
@@ -90,14 +90,14 @@
       email, password,
       options: { data: { display_name: $('displayName').value.trim() } }
     });
-    if (error) return setStatus(error.message, true);
+    if (error) { const detail = String(error.code || '') + ' ' + String(error.message || ''); return setStatus(/email rate limit exceeded|over_email_send_rate_limit/i.test(detail) ? t('rateLimit') : error.message, true); }
     $('accountPassword').value = '';
     setStatus(data.session ? t('logged') : t('verify'));
     if (data.session) { setSignedInUI(data.user); await refreshStatus(); }
   }
   async function signOut() {
     const { error } = await client.auth.signOut();
-    if (error) return setStatus(error.message, true);
+    if (error) { const detail = String(error.code || '') + ' ' + String(error.message || ''); return setStatus(/email rate limit exceeded|over_email_send_rate_limit/i.test(detail) ? t('rateLimit') : error.message, true); }
     setSignedInUI(null);
     setStatus(t('signedOut'));
     await refreshStatus();
@@ -180,7 +180,7 @@
       button.addEventListener('click', async () => {
         if (!hasAccess) return;
         const { data, error } = await client.storage.from('score-submissions').createSignedUrl(row.storage_path, 600);
-        if (error) return setStatus(error.message, true);
+        if (error) { const detail = String(error.code || '') + ' ' + String(error.message || ''); return setStatus(/email rate limit exceeded|over_email_send_rate_limit/i.test(detail) ? t('rateLimit') : error.message, true); }
         window.open(data.signedUrl, '_blank', 'noopener');
       });
       li.append(label, button); list.append(li);
