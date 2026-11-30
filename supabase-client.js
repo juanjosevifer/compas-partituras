@@ -7,6 +7,13 @@
     fr: { setup:'Supabase n’est pas encore configuré. La lecture reste verrouillée jusqu’à la connexion du service.', login:'Connectez-vous ou créez un compte pour proposer des partitions.', logged:'Session ouverte.', signedOut:'Session fermée.', verify:'Compte créé. Vérifiez votre courriel puis connectez-vous.', count:'Partitions approuvées : {n} sur 2', unlocked:'Vous avez maintenant accès à Compás.', locked:'Deux partitions approuvées sont nécessaires pour débloquer le pupitre. Vous pouvez envoyer des propositions ci-dessous.', needLogin:'Connectez-vous pour proposer une partition.', badPdf:'Ce fichier ne semble pas être un PDF valide.', uploaded:'Proposition envoyée. Elle est en attente de vérification.', uploadError:'Échec de l’envoi. Vérifiez la connexion et réessayez.', noCatalog:'Aucune partition approuvée dans le catalogue commun pour le moment.', open:'Ouvrir la partition', refresh:'Actualiser le statut', signIn:'Connexion', signUp:'Créer un compte', signOut:'Déconnexion', account:'Compte Compás', readError:'Impossible de lire votre statut. Reconnectez-vous ou actualisez.' },
     de: { setup:'Supabase ist noch nicht eingerichtet. Das Notenlesen bleibt gesperrt, bis das Backend verbunden ist.', login:'Melden Sie sich an oder erstellen Sie ein Konto, um Noten einzureichen.', logged:'Angemeldet.', signedOut:'Abgemeldet.', verify:'Konto erstellt. Bestätigen Sie Ihre E-Mail-Adresse und melden Sie sich dann an.', count:'Genehmigte Noten: {n} von 2', unlocked:'Sie haben jetzt Zugriff auf Compás.', locked:'Zum Freischalten sind zwei genehmigte Noten erforderlich. Sie können unten Vorschläge einreichen.', needLogin:'Melden Sie sich an, um Noten einzureichen.', badPdf:'Diese Datei scheint kein gültiges PDF zu sein.', uploaded:'Vorschlag gesendet. Er wartet auf Prüfung.', uploadError:'Vorschlag konnte nicht gesendet werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.', noCatalog:'Noch keine genehmigten Noten im gemeinsamen Katalog.', open:'Noten öffnen', refresh:'Status aktualisieren', signIn:'Anmelden', signUp:'Konto erstellen', signOut:'Abmelden', account:'Compás-Konto', readError:'Status konnte nicht abgerufen werden. Melden Sie sich erneut an oder aktualisieren Sie.' }
   };
+  const recoveryCopy = {
+    es:{forgotPassword:'He olvidado mi contraseña',resetSent:'Si el correo está registrado, recibirás un enlace para restablecer la contraseña.',recoveryPrompt:'Escribe una contraseña nueva de al menos 8 caracteres.',newPassword:'Nueva contraseña',savePassword:'Guardar contraseña nueva',passwordUpdated:'Contraseña actualizada. Ya puedes usarla para iniciar sesión.'},
+    en:{forgotPassword:'Forgot password?',resetSent:'If that email is registered, you will receive a password reset link.',recoveryPrompt:'Enter a new password with at least 8 characters.',newPassword:'New password',savePassword:'Save new password',passwordUpdated:'Password updated. You can sign in now.'},
+    fr:{forgotPassword:'Mot de passe oublié ?',resetSent:'Si cette adresse est enregistrée, vous recevrez un lien de réinitialisation.',recoveryPrompt:'Saisissez un nouveau mot de passe d’au moins 8 caractères.',newPassword:'Nouveau mot de passe',savePassword:'Enregistrer le nouveau mot de passe',passwordUpdated:'Mot de passe modifié. Vous pouvez vous connecter.'},
+    de:{forgotPassword:'Passwort vergessen?',resetSent:'Wenn die E-Mail registriert ist, erhalten Sie einen Link zum Zurücksetzen.',recoveryPrompt:'Geben Sie ein neues Passwort mit mindestens 8 Zeichen ein.',newPassword:'Neues Passwort',savePassword:'Neues Passwort speichern',passwordUpdated:'Passwort geändert. Sie können sich jetzt anmelden.'}
+  };
+  Object.keys(recoveryCopy).forEach(code => Object.assign(copy[code], recoveryCopy[code]));
   const uploadNotice = {
     es:'Al enviar una propuesta, el PDF se sube a Supabase para revisarlo. Tus partituras personales y el audio del micrófono no se suben.',
     en:'When you submit a proposal, its PDF is uploaded to Supabase for review. Personal scores and microphone audio are not uploaded.',
@@ -22,6 +29,22 @@
   let client = null;
   let currentUser = null;
   let hasAccess = false;
+  let recoveryMode = false;
+  const accountActions = $('signInBtn').parentElement;
+  const resetButton = document.createElement('button');
+  resetButton.type='button'; resetButton.id='resetPasswordBtn';
+  resetButton.style.cssText='border:0;padding:8px 2px;background:transparent;color:var(--green-dark);font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer';
+  const newPasswordWrap = document.createElement('label');
+  newPasswordWrap.id='newPasswordWrap'; newPasswordWrap.hidden=true;
+  const newPasswordLabel = document.createElement('span');
+  const newPasswordInput = document.createElement('input');
+  newPasswordInput.id='newPassword'; newPasswordInput.type='password'; newPasswordInput.autocomplete='new-password'; newPasswordInput.minLength=8;
+  newPasswordWrap.append(newPasswordLabel,newPasswordInput);
+  const updatePasswordButton = document.createElement('button');
+  updatePasswordButton.type='button'; updatePasswordButton.id='updatePasswordBtn'; updatePasswordButton.hidden=true;
+  accountActions.insertBefore(resetButton,$('signOutBtn'));
+  accountActions.insertBefore(updatePasswordButton,$('signOutBtn'));
+  accountActions.after(newPasswordWrap);
 
   function setStatus(message, error = false) {
     statusEl.textContent = message;
@@ -45,10 +68,13 @@
   function setSignedInUI(user) {
     currentUser = user || null;
     $('accountEmail').disabled = Boolean(user);
-    $('accountPassword').hidden = Boolean(user);
+    $('accountPassword').hidden = Boolean(user) || recoveryMode;
     $('displayNameWrap').hidden = true;
-    $('signInBtn').hidden = Boolean(user);
-    $('signUpBtn').hidden = Boolean(user);
+    $('signInBtn').hidden = Boolean(user) || recoveryMode;
+    $('signUpBtn').hidden = Boolean(user) || recoveryMode;
+    resetButton.hidden = Boolean(user) || recoveryMode;
+    newPasswordWrap.hidden = !recoveryMode;
+    updatePasswordButton.hidden = !recoveryMode;
     $('signOutBtn').hidden = !user;
     $('accountEmail').value = user?.email || '';
     $('accountPassword').value = '';
@@ -88,12 +114,27 @@
     if (!email || password.length < 8) return setStatus('Introduce un correo y una contraseña de al menos 8 caracteres.', true);
     const { data, error } = await client.auth.signUp({
       email, password,
-      options: { data: { display_name: $('displayName').value.trim() } }
+      options: { data: { display_name: $('displayName').value.trim() }, emailRedirectTo: window.location.origin + window.location.pathname }
     });
     if (error) { const detail = String(error.code || '') + ' ' + String(error.message || ''); return setStatus(/email rate limit exceeded|over_email_send_rate_limit/i.test(detail) ? t('rateLimit') : error.message, true); }
     $('accountPassword').value = '';
     setStatus(data.session ? t('logged') : t('verify'));
     if (data.session) { setSignedInUI(data.user); await refreshStatus(); }
+  }
+  async function requestPasswordReset() {
+    const email = $('accountEmail').value.trim();
+    if (!email) return setStatus('Escribe primero el correo de tu cuenta.', true);
+    const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+    if (error) return setStatus(authErrorText(error), true);
+    setStatus(t('resetSent'));
+  }
+  async function updatePassword() {
+    const password = newPasswordInput.value;
+    if (password.length < 8) return setStatus('La contraseña debe tener al menos 8 caracteres.', true);
+    const { data, error } = await client.auth.updateUser({password});
+    if (error) return setStatus(authErrorText(error), true);
+    recoveryMode = false; newPasswordInput.value=''; setSignedInUI(data.user);
+    setStatus(t('passwordUpdated')); await refreshStatus();
   }
   async function signOut() {
     const { error } = await client.auth.signOut();
@@ -198,6 +239,9 @@
     const paint = () => {
       $('signInBtn').textContent = t('signIn'); $('signUpBtn').textContent = t('signUp');
       $('signOutBtn').textContent = t('signOut');
+      resetButton.textContent = t('forgotPassword');
+      updatePasswordButton.textContent = t('savePassword');
+      newPasswordLabel.textContent = t('newPassword');
       $('uploadNotice').textContent = uploadNotice[lang()] || uploadNotice.es;
       if (!currentUser) $('contributionCount').textContent = t('count').replace('{n}', '0');
       if (!hasAccess) $('accessGate').textContent = ready ? (currentUser ? t('locked') : t('login')) : t('setup');
@@ -208,6 +252,8 @@
 
   $('signInBtn').addEventListener('click', () => client && signIn());
   $('signUpBtn').addEventListener('click', () => client && signUp());
+  resetButton.addEventListener('click', () => client && requestPasswordReset());
+  updatePasswordButton.addEventListener('click', () => client && updatePassword());
   $('signOutBtn').addEventListener('click', () => client && signOut());
   const refreshButton = document.createElement('button');
   refreshButton.type='button'; refreshButton.className='refresh-status'; refreshButton.textContent=t('refresh');
@@ -224,17 +270,20 @@
   client = window.supabase.createClient(config.url, config.anonKey, {
     auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
   });
-  client.auth.getSession().then(async ({ data, error }) => {
-    if (error) setStatus(error.message, true);
-    setSignedInUI(data.session?.user || null);
-    setStatus(data.session ? t('logged') : t('login'));
-    await refreshStatus();
-    await loadSharedScores();
-  });
-  client.auth.onAuthStateChange((_event, session) => {
+  client.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') {
+      recoveryMode = true; setSignedInUI(session?.user || null); newPasswordInput.focus(); setStatus(t('recoveryPrompt')); return;
+    }
     setSignedInUI(session?.user || null);
     setStatus(session ? t('logged') : t('signedOut'));
     window.setTimeout(() => { refreshStatus(); loadSharedScores(); }, 0);
+  });
+  client.auth.getSession().then(async ({ data, error }) => {
+    if (error) setStatus(error.message, true);
+    setSignedInUI(data.session?.user || null);
+    if (!recoveryMode) setStatus(data.session ? t('logged') : t('login'));
+    await refreshStatus();
+    await loadSharedScores();
   });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && client && currentUser) refreshStatus(); });
 })();
