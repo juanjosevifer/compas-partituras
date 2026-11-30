@@ -4,10 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f6f2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Compás" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="description" content="Lee tus partituras, escucha tu interpretación y pasa página sin soltar el instrumento." />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css?v=7" />
   <link rel="stylesheet" href="contribute.css" />
   <link rel="stylesheet" href="language.css" />
   <link rel="stylesheet" href="supabase-ui.css" />
@@ -18,7 +22,7 @@
     <a class="brand" href="#inicio" aria-label="Compás, inicio"><span class="brand-mark">𝄞</span><span>compás</span></a>
     <nav><a href="#mis-partituras" data-i18n="nav_scores">Mis partituras</a><a href="#biblioteca" data-i18n="nav_library">Biblioteca</a><a href="#contribuir" data-i18n="nav_contribute">Colaborar</a></nav>
     <label class="language-control"><span aria-hidden="true">◎</span><select id="languageSelect" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option></select></label>
-    <button id="installBtn" class="install-btn" hidden data-i18n="install">Instalar en tablet</button>
+    <button id="installBtn" class="install-btn" data-i18n="install">Instalar app</button>
   </header>
 
   <main id="inicio">    <section class="account-welcome" aria-labelledby="accountWelcomeTitle">
@@ -109,7 +113,7 @@
   </main>
   <footer><a class="brand" href="#inicio"><span class="brand-mark">𝄞</span><span>compás</span></a><span data-i18n="footer">Hecho para que la música no se detenga.</span><a href="#biblioteca"><span data-i18n="catalogs_licenses">Catálogos y licencias</span> ↑</a></footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase/config.js"></script>
   <script src="supabase-client.js?v=4"></script>
