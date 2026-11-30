@@ -272,7 +272,19 @@
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
   restore();
 
+  Object.assign(translations.es, {install:'Instalar app', install_help_ios:'En Safari: toca Compartir y elige “Añadir a pantalla de inicio”. Después toca Añadir.', install_help_android:'En Chrome: toca ⋮ y elige “Instalar aplicación” o “Añadir a pantalla de inicio”.', install_help_other:'Abre Compás en Safari (iPhone) o Chrome (Android) y usa el menú Compartir o ⋮ para añadirla a la pantalla de inicio.'});
+  Object.assign(translations.en, {install:'Install app', install_help_ios:'In Safari, tap Share, choose “Add to Home Screen”, then tap Add.', install_help_android:'In Chrome, tap ⋮ and choose “Install app” or “Add to Home screen”.', install_help_other:'Open Compás in Safari on iPhone or Chrome on Android, then use Share or ⋮ to add it to your home screen.'});
+  Object.assign(translations.fr, {install:'Installer l’app', install_help_ios:'Dans Safari, touchez Partager, choisissez « Sur l’écran d’accueil », puis touchez Ajouter.', install_help_android:'Dans Chrome, touchez ⋮ puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».', install_help_other:'Ouvrez Compás dans Safari sur iPhone ou Chrome sur Android, puis utilisez Partager ou ⋮.'});
+  Object.assign(translations.de, {install:'App installieren', install_help_ios:'Tippe in Safari auf Teilen, wähle „Zum Home-Bildschirm“ und tippe auf Hinzufügen.', install_help_android:'Tippe in Chrome auf ⋮ und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“.', install_help_other:'Öffne Compás in Safari auf dem iPhone oder Chrome auf Android und nutze Teilen oder ⋮.'});
   let installEvent;
-  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; $('installBtn').hidden = false; });
-  $('installBtn').addEventListener('click', async () => { if (!installEvent) return; installEvent.prompt(); await installEvent.userChoice; installEvent = null; $('installBtn').hidden = true; });
+  const standalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone()) $('installBtn').hidden = true; else $('installBtn').hidden = false;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; });
+  window.addEventListener('appinstalled', () => { $('installBtn').hidden = true; installEvent = null; });
+  $('installBtn').addEventListener('click', async () => {
+    if (standalone()) return;
+    if (installEvent) { installEvent.prompt(); await installEvent.userChoice; installEvent = null; return; }
+    const os = /iphone|ipad|ipod/i.test(navigator.userAgent) ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'other';
+    alert(tr('install_help_' + os));
+  });
 })();
