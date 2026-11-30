@@ -35,7 +35,7 @@
   resetButton.type='button'; resetButton.id='resetPasswordBtn';
   resetButton.style.cssText='border:0;padding:8px 2px;background:transparent;color:var(--green-dark);font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer';
   const newPasswordWrap = document.createElement('label');
-  newPasswordWrap.id='newPasswordWrap'; newPasswordWrap.hidden=true;
+  newPasswordWrap.id='newPasswordWrap'; newPasswordWrap.hidden=true; newPasswordWrap.style.display='none';
   const newPasswordLabel = document.createElement('span');
   const newPasswordInput = document.createElement('input');
   newPasswordInput.id='newPassword'; newPasswordInput.type='password'; newPasswordInput.autocomplete='new-password'; newPasswordInput.minLength=8;
@@ -74,6 +74,7 @@
     $('signUpBtn').hidden = Boolean(user) || recoveryMode;
     resetButton.hidden = Boolean(user) || recoveryMode;
     newPasswordWrap.hidden = !recoveryMode;
+    newPasswordWrap.style.display = recoveryMode ? 'grid' : 'none';
     updatePasswordButton.hidden = !recoveryMode;
     $('signOutBtn').hidden = !user;
     $('accountEmail').value = user?.email || '';
