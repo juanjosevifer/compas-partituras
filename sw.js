@@ -1,4 +1,4 @@
-const CACHE = 'compas-shell-v8';
+const CACHE = 'compas-shell-v9';
 const FILES = ['./','./index.html','./styles.css','./contribute.css','./language.css','./supabase-ui.css','./app.js','./supabase-client.js','./supabase/config.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => event.waitUntil(
   caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting())
