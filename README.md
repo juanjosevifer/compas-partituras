@@ -6,8 +6,8 @@ PWA multilingüe pensada para tabletas Android. Las partituras PDF y MusicXML qu
 
 - Lector de PDF con navegación por páginas.
 - Importación de MusicXML para extraer notas de la melodía principal.
-- Detector monofónico de tono mediante Web Audio y seguimiento aproximado de la secuencia.
-- Cambio automático de página según el progreso estimado de notas.
+- Lectura óptica local de pentagramas y cabezas de nota en cada página del PDF. El micrófono compara las alturas tocadas con las referencias reconocidas.
+- Paso de página por notas reconocidas o por tiempo de música detectada, con pausas en los silencios. MusicXML opcional.
 - Catálogos externos Mutopia, IMSLP y CPDL.
 - Cuentas de usuario y formulario para enviar partituras PDF a revisión en Supabase.
 - Contador de aportaciones aprobadas gestionado por el backend; el lector se desbloquea tras dos aprobaciones.
@@ -18,8 +18,8 @@ PWA multilingüe pensada para tabletas Android. Las partituras PDF y MusicXML qu
 ## Límites conocidos
 
 - Para abrir PDF y usar el micrófono hace falta HTTPS y conexión a Internet (PDF.js se carga desde CDN). La pantalla de la aplicación puede quedar en caché; el motor PDF y las fuentes web requieren conexión.
-- El seguimiento es una primera aproximación monofónica. Funciona mejor con la melodía principal tocada con claridad; no es todavía un sistema robusto de alineación polifónica para piano con pedal, acompañamiento o ruido ambiental.
-- Para vincular una partitura, el PDF y el MusicXML deben ser de la misma edición. El cambio de página estima la ubicación proporcional de las notas, no lee automáticamente los saltos de sistema impresos en el PDF.
+- El reconocimiento óptico es aproximado. Está orientado a pentagramas horizontales en clave de sol y sistemas de piano en sol y fa. Partituras torcidas, repeticiones, cambios de clave, notación densa y pedal pueden producir errores. Se puede seleccionar tiempo tocado y ajustar los segundos por página; el sonido musical ambiental también puede activar ese modo.
+- Para vincular una partitura, el PDF y el MusicXML deben ser de la misma edición. Se utilizan sus saltos de página si corresponden al número de páginas del PDF. En otro caso, el reparto es proporcional.
 - El proyecto de prueba de Compás ya está conectado a Supabase. Si haces una copia propia, crea tu proyecto, ejecuta `supabase/migrations/202611290001_compas_backend.sql` y configura `supabase/config.js` con tu URL y clave pública. La lectura queda bloqueada mientras el backend no esté configurado o la cuenta no tenga dos aportaciones aprobadas.
 - Cada propuesta requiere revisión manual en Supabase Studio. La revisión debe confirmar que el PDF contiene una partitura y que esa edición puede redistribuirse legalmente. El PDF se valida por tipo, tamaño y firma básica antes de enviarlo; eso no sustituye la revisión humana.
 - Supabase calcula las dos aprobaciones desde los registros del usuario; la página no permite modificar ese contador. Como en cualquier aplicación web estática, una persona experta podría modificar el código que ejecuta en su propio navegador, pero no puede falsificar aprobaciones en el backend.

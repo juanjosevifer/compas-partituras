@@ -22,6 +22,9 @@
   };
   const lang = () => localStorage.getItem('compas-language') || document.documentElement.lang?.slice(0,2) || 'es';
   const t = (key) => copy[lang()]?.[key] || copy.es[key] || key;
+  function authErrorText(error) {
+    return /email rate limit exceeded|over_email_send_rate_limit/i.test((error.code||'')+' '+(error.message||'')) ? t('rateLimit') : error.message;
+  }
   const statusEl = $('accountStatus');
   const config = window.COMPAS_SUPABASE || {};
   const ready = Boolean(config.url && config.anonKey && !config.url.includes('YOUR_PROJECT') && !config.anonKey.includes('YOUR_SUPABASE'));
@@ -48,8 +51,17 @@
 
   function setStatus(message, error = false) {
     statusEl.textContent = message;
+    statusEl.dataset.activeKey=Object.keys(copy[lang()]||copy.es).find(k=>t(k)===message)||'';
     statusEl.classList.toggle('error', error);
   }
+  function proposalStatus(message, error=false, field=null) {
+    const target=$('contribStatus');target.textContent=message;
+    target.dataset.activeKey=Object.keys({...copy[lang()],...window.compasReaderCopy[lang()]}).find(k=>t(k)===message || submissionText(k)===message)||'';
+    target.classList.toggle('error',error);
+    if(field) {field.focus();field.setAttribute('aria-invalid','true');}
+  }
+  const submissionText=key=>window.compasReaderCopy[lang()]?.[key] || window.compasReaderCopy.es[key];
+  let uploading=false;
   function setReaderAccess(allowed, message) {
     hasAccess = allowed;
     reader?.setAttribute('data-locked', allowed ? 'false' : 'true');
@@ -57,13 +69,15 @@
     gate.hidden = allowed;
     gate.textContent = message || (allowed ? t('unlocked') : t('locked'));
     ['pdfInput','xmlInput','listenBtn','prevBtn','nextBtn','fullBtn'].forEach(id => { const el=$(id); if (el) el.disabled = !allowed; });
+    $('proposalLogin').hidden=Boolean(currentUser);
     $('contribTitle').disabled = !currentUser;
     $('contribComposer').disabled = !currentUser;
     $('contribSource').disabled = !currentUser;
     $('contribLicense').disabled = !currentUser;
     $('contribPdf').disabled = !currentUser;
     $('rightsCheck').disabled = !currentUser;
-    $('contributeForm').querySelector('button[type="submit"]').disabled = !currentUser;
+    $('contributeForm').querySelector('button[type="submit"]').disabled = uploading;
+    document.dispatchEvent(new Event('compas-access'));
   }
   function setSignedInUI(user) {
     currentUser = user || null;
@@ -87,7 +101,9 @@
       setReaderAccess(false, ready ? t('login') : t('setup'));
       return;
     }
+    const userId=currentUser.id;
     const { data, error } = await client.rpc('my_contribution_status');
+    if(currentUser?.id!==userId)return;
     if (error) {
       setReaderAccess(false, t('readError'));
       setStatus(error.message, true);
@@ -112,7 +128,7 @@
   async function signUp() {
     const email = $('accountEmail').value.trim();
     const password = $('accountPassword').value;
-    if (!email || password.length < 8) return setStatus('Introduce un correo y una contraseña de al menos 8 caracteres.', true);
+    if (!email || password.length < 8) return setStatus(submissionText('email_password'), true);
     const { data, error } = await client.auth.signUp({
       email, password,
       options: { data: { display_name: $('displayName').value.trim() }, emailRedirectTo: window.location.origin + window.location.pathname }
@@ -124,14 +140,14 @@
   }
   async function requestPasswordReset() {
     const email = $('accountEmail').value.trim();
-    if (!email) return setStatus('Escribe primero el correo de tu cuenta.', true);
+    if (!email) return setStatus(submissionText('enter_email'), true);
     const { error } = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
     if (error) return setStatus(authErrorText(error), true);
     setStatus(t('resetSent'));
   }
   async function updatePassword() {
     const password = newPasswordInput.value;
-    if (password.length < 8) return setStatus('La contraseña debe tener al menos 8 caracteres.', true);
+    if (password.length < 8) return setStatus(submissionText('password_min'), true);
     const { data, error } = await client.auth.updateUser({password});
     if (error) return setStatus(authErrorText(error), true);
     recoveryMode = false; newPasswordInput.value=''; setSignedInUI(data.user);
@@ -151,55 +167,53 @@
   $('contributeForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     event.stopImmediatePropagation();
-    if (!currentUser) return setStatus(t('needLogin'), true);
-    const file = $('contribPdf').files?.[0];
-    if (!file || file.type !== 'application/pdf' || file.size > 15 * 1024 * 1024 || !(await readSignature(file))) {
-      setStatus(t('badPdf'), true); return;
+    if (uploading) return;
+    if (!currentUser) return proposalStatus(t(client?'needLogin':'setup'),true);
+    const form=$('contributeForm');
+    form.querySelectorAll('[aria-invalid]').forEach(el=>el.removeAttribute('aria-invalid'));
+    const title=$('contribTitle').value.trim(), composer=$('contribComposer').value.trim();
+    const source=$('contribSource').value.trim(), licenseCode=$('contribLicense').value;
+    if(!title) return proposalStatus(submissionText('title_missing'),true,$('contribTitle'));
+    if(!composer) return proposalStatus(submissionText('composer_missing'),true,$('contribComposer'));
+    if(!source) return proposalStatus(submissionText('source_missing'),true,$('contribSource'));
+    if (/^(?:[a-z][a-z0-9+.-]*:)(?:\/\/|\S)/i.test(source)) {
+      try { if(new URL(source).protocol!=='https:') throw new Error(); }
+      catch { return proposalStatus(submissionText('bad_link'),true,$('contribSource')); }
     }
-    const source = $('contribSource').value.trim();
-    let sourceUrl;
-    try { sourceUrl = new URL(source); } catch { return setStatus('La fuente debe ser un enlace válido.', true); }
-    if (sourceUrl.protocol !== 'https:') return setStatus('La fuente debe usar HTTPS.', true);
-    if (!$('rightsCheck').checked) return setStatus('Confirma que puedes compartir legalmente esta edición.', true);
-    const license = $('contribLicense').value;
-    const codes = {
-      'Dominio público verificado en España':'public_domain_es',
-      'Creative Commons CC0':'cc0',
-      'Creative Commons CC BY':'cc_by',
-      'Creative Commons CC BY-SA':'cc_by_sa',
-      'Otra licencia abierta (indicar en la fuente)':'other_open'
-    };
-    const licenseCode = codes[license] || license;
-    if (!['public_domain_es','cc0','cc_by','cc_by_sa','other_open'].includes(licenseCode)) return setStatus('Selecciona una licencia válida.', true);
-
-    const submit = $('contributeForm').querySelector('button[type="submit"]');
-    submit.disabled = true;
-    setStatus('Subiendo PDF…');
+    if (!['public_domain_es','cc0','cc_by','cc_by_sa','other_open'].includes(licenseCode))
+      return proposalStatus(submissionText('license_missing'),true,$('contribLicense'));
+    const file=$('contribPdf').files[0];
+    if(!file || file.size>15*1024*1024) return proposalStatus(t('badPdf'),true,$('contribPdf'));
+    if(!$('rightsCheck').checked) return proposalStatus(submissionText('rights_missing'),true,$('rightsCheck'));
+    const submit=form.querySelector('button[type="submit"]');
+    uploading=true;submit.disabled=true;
+    proposalStatus(submissionText('uploading'));
     const path = `${currentUser.id}/${crypto.randomUUID()}.pdf`;
     try {
+      if(!(await readSignature(file))) return proposalStatus(t('badPdf'),true,$('contribPdf'));
       const { error: uploadError } = await client.storage.from('score-submissions').upload(path, file, {
         contentType: 'application/pdf', cacheControl: '3600', upsert: false
       });
       if (uploadError) throw uploadError;
       const { error: insertError } = await client.from('score_submissions').insert({
         user_id: currentUser.id,
-        title: $('contribTitle').value.trim(),
-        composer: $('contribComposer').value.trim(),
-        source_url: sourceUrl.href,
+        title,
+        composer,
+        source_url: source,
         license_code: licenseCode,
         storage_path: path,
         status: 'pending'
       });
       if (insertError) throw insertError;
-      setStatus(t('uploaded'));
+      proposalStatus(t('uploaded'));
       $('contributeForm').reset();
-      $('contribFileLabel').textContent = document.documentElement.lang.startsWith('es') ? 'Selecciona un PDF de hasta 15 MB' : 'Select a PDF up to 15 MB';
+      $('contribFileLabel').textContent=$('contribFileLabel').dataset.emptyText || $('contribPdf').accept;
       await refreshStatus();
     } catch (error) {
       console.error('Compás submission failed:', error);
-      setStatus(`${t('uploadError')} ${error.message || ''}`.trim(), true);
+      proposalStatus(`${t('uploadError')} ${error.message || ''}`.trim(), true);
     } finally {
-      submit.disabled = !currentUser;
+      uploading=false;submit.disabled=false;
     }
   }, true);
 
@@ -207,7 +221,7 @@
     const host = $('sharedScores');
     host.replaceChildren();
     const title = document.createElement('h3');
-    title.textContent = document.documentElement.lang.startsWith('es') ? 'Partituras compartidas por la comunidad' : 'Community scores';
+    title.textContent=submissionText('catalog_title');
     host.append(title);
     if (!rows?.length) {
       const p = document.createElement('p'); p.textContent = t('noCatalog'); host.append(p); return;
@@ -223,7 +237,13 @@
         if (!hasAccess) return;
         const { data, error } = await client.storage.from('score-submissions').createSignedUrl(row.storage_path, 600);
         if (error) { const detail = String(error.code || '') + ' ' + String(error.message || ''); return setStatus(/email rate limit exceeded|over_email_send_rate_limit/i.test(detail) ? t('rateLimit') : error.message, true); }
-        window.open(data.signedUrl, '_blank', 'noopener');
+        try {
+          const response=await fetch(data.signedUrl);
+          if(!response.ok) throw new Error(t('readError'));
+          const blob=await response.blob();
+          document.dispatchEvent(new CustomEvent('compas-score',{detail:{blob,name:row.title}}));
+          reader.scrollIntoView({block:'start'});
+        } catch {setStatus(t('readError'),true);}
       });
       li.append(label, button); list.append(li);
     });
@@ -238,6 +258,12 @@
   }
   function initTranslations() {
     const paint = () => {
+      refreshButton.textContent=t('refresh');
+      if(statusEl.dataset.activeKey) statusEl.textContent=t(statusEl.dataset.activeKey);
+      const target=$('contribStatus'), key=target.dataset.activeKey;
+      if(key) target.textContent=submissionText(key)||t(key);
+      const catalogTitle=$('sharedScores').querySelector('h3');
+      if(catalogTitle) catalogTitle.textContent=submissionText('catalog_title');
       $('signInBtn').textContent = t('signIn'); $('signUpBtn').textContent = t('signUp');
       $('signOutBtn').textContent = t('signOut');
       resetButton.textContent = t('forgotPassword');

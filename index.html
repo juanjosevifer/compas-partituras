@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=11" />
   <link rel="stylesheet" href="contribute.css" />
   <link rel="stylesheet" href="language.css" />
   <link rel="stylesheet" href="supabase-ui.css" />
@@ -25,7 +25,7 @@
     <button id="installBtn" class="install-btn" data-i18n="install">Instalar app</button>
   </header>
 
-  <main id="inicio">    <section class="account-welcome" aria-labelledby="accountWelcomeTitle">
+  <main id="inicio">    <section id="cuenta" class="account-welcome" aria-labelledby="accountWelcomeTitle">
       <div class="account-intro">
         <div class="eyebrow" data-i18n="account_eyebrow">ANTES DE EMPEZAR</div>
         <h2 id="accountWelcomeTitle" data-i18n="account_title">Crea tu cuenta para colaborar</h2>
@@ -72,14 +72,14 @@
       <div id="accessGate" class="access-gate" role="status" hidden></div>
       <div class="reader-shell">
         <aside class="reader-tools">
-          <div class="file-actions"><label class="upload-btn" for="pdfInput"><span>＋</span> <span data-i18n="open_pdf">Abrir partitura PDF</span></label><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden /><label class="musicxml-btn" for="xmlInput"><span data-i18n="link_xml">Vincular MusicXML</span> <span>→</span></label><input id="xmlInput" type="file" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,application/xml,text/xml" hidden /></div>
+          <div class="file-actions"><label class="upload-btn" for="pdfInput"><span>＋</span> <span data-i18n="open_pdf">Abrir partitura PDF</span></label><input id="pdfInput" type="file" accept="application/pdf,.pdf" hidden /><label class="musicxml-btn" for="xmlInput"><span data-i18n="link_xml">Vincular MusicXML (opcional)</span> <span>→</span></label><input id="xmlInput" type="file" accept=".musicxml,.xml,application/vnd.recordare.musicxml+xml,application/xml,text/xml" hidden /></div>
           <div class="active-score"><div class="score-icon">♫</div><div><strong id="scoreTitle" data-i18n="no_score">Ninguna partitura abierta</strong><small id="scoreMeta" data-i18n="choose_pdf">Elige un PDF para empezar</small></div></div>
-          <div class="listen-box"><div class="listen-head"><span class="listen-led" id="listenLed"></span><strong id="listenStatus" data-i18n="listen_mode">Modo escucha</strong></div><p id="listenHelp" data-i18n="link_xml_help">Vincula el MusicXML de esta obra para que Compás pueda seguir las notas.</p><button id="listenBtn" class="listen-btn" disabled data-i18n="activate_mic">Activar micrófono</button><div class="pitch-readout"><span id="pitchName">—</span><span id="pitchHz" data-i18n="waiting_score">Esperando partitura</span></div><div class="progress-track"><div id="progressFill"></div></div><div class="progress-meta"><span data-i18n="progress">Progreso estimado</span><span id="progressPct">0%</span></div></div>
+          <div class="listen-box"><div class="listen-head"><span class="listen-led" id="listenLed"></span><strong id="listenStatus" data-i18n="listen_mode">Modo escucha</strong></div><label class="follow-setting"><span data-i18n="mode_label">Paso de página</span><select id="followMode"><option value="notes" data-i18n="notes_mode">Seguir las notas</option><option value="time" data-i18n="time_mode">Por tiempo tocado</option></select></label><p id="listenHelp" role="status" data-i18n="link_xml_help">Abre un PDF para activar el seguimiento.</p><label class="follow-setting" id="durationRow" hidden><span data-i18n="duration_label">Segundos tocados por página</span><input id="durationSeconds" type="number" min="5" max="600" step="1" value="45"></label><button id="listenBtn" class="listen-btn" disabled data-i18n="activate_mic">Activar micrófono</button><div class="pitch-readout"><span id="pitchName">—</span><span id="pitchHz" data-i18n="waiting_score">Esperando partitura</span></div><div class="progress-track"><div id="progressFill"></div></div><div class="progress-meta"><span data-i18n="page_progress">Progreso de esta página</span><span id="progressPct">0%</span></div></div>
           <div class="controls"><button id="prevBtn" aria-label="Página anterior" data-i18n-aria="previous_page">←</button><span><b id="pageCurrent">—</b><i> / </i><span id="pageTotal">—</span></span><button id="nextBtn" aria-label="Página siguiente" data-i18n-aria="next_page">→</button><button id="fullBtn" class="fullscreen-btn">⛶</button></div>
           <div class="auto-row"><div><b data-i18n="auto_turn">Pasar páginas automáticamente</b><small data-i18n="while_playing">Al avanzar por la música</small></div><label class="switch"><input id="autoToggle" type="checkbox" checked /><span></span></label></div>
-          <p class="reader-footnote"><span data-i18n="reader_note">El reconocimiento funciona mejor con melodías claras y un instrumento cerca de la tablet. Para interpretar PDFs, acompáñalos con el MusicXML de la misma edición.</span></p>
+          <p class="reader-footnote"><span data-i18n="reader_note">El seguimiento funciona mejor con pentagramas nítidos. Para una edición compleja, puedes usar el tiempo tocado o vincular su MusicXML.</span></p>
         </aside>
-        <div class="score-stage" id="scoreStage"><div class="empty-state" id="emptyState"><div class="empty-symbol">𝄞</div><h3 data-i18n="empty_title">Tu próxima página empieza aquí</h3><p><span data-i18n="empty_desc">Abre un PDF desde la tablet. Puedes vincular su MusicXML para activar el seguimiento de notas y el cambio automático de página.</span></p><label class="upload-btn" for="pdfInput"><span data-i18n="choose_score">Elegir una partitura</span></label></div><canvas id="pdfCanvas" hidden></canvas><div class="pdf-loading" id="pdfLoading" hidden>Cargando partitura…</div></div>
+        <div class="score-stage" id="scoreStage"><div class="empty-state" id="emptyState"><div class="empty-symbol">𝄞</div><h3 data-i18n="empty_title">Tu próxima página empieza aquí</h3><p><span data-i18n="empty_desc">Abre tu partitura en PDF para leerla y pasar página con el micrófono.</span></p><label class="upload-btn" for="pdfInput"><span data-i18n="choose_score">Elegir una partitura</span></label></div><canvas id="pdfCanvas" hidden></canvas><div class="pdf-loading" id="pdfLoading" hidden>Cargando partitura…</div></div>
       </div>
     </section>
 
@@ -96,26 +96,29 @@
 
     <section class="contribute-section" id="contribuir">
       <div class="contribute-copy"><div class="eyebrow" data-i18n="community">COMUNIDAD COMPÁS</div><h2 data-i18n="share_score">¿Compartes una partitura?</h2><p data-i18n="community_desc">Ayuda a ampliar el repertorio abierto. Solo se aceptan obras que puedas compartir legalmente: dominio público o una licencia que permita su redistribución.</p><div class="review-note"><span>✓</span><div><b data-i18n="review_title">Cada propuesta se revisa</b><small data-i18n="review_desc">Comprobamos atribución, fuente y licencia antes de añadir una obra al catálogo común.</small></div></div></div>
-      <form id="contributeForm" class="contribute-form" novalidate>        <p class="submission-help">Primero crea tu cuenta e inicia sesión arriba. Después envía aquí dos partituras PDF distintas, una por propuesta. «Abrir partitura PDF» sirve para leer tus archivos personales y no cuenta como aportación.</p>
+      <form id="contributeForm" class="contribute-form" novalidate>        <p class="submission-help" data-i18n="submission_help">Inicia sesión y envía un PDF por propuesta. El atril se desbloquea con dos partituras aprobadas.</p>
         
         <label><span data-i18n="work_title">Título de la obra</span><input id="contribTitle" required maxlength="120" placeholder="Ej. Preludio en Do mayor" data-i18n-placeholder="title_placeholder" /></label>
-        <div class="form-row"><label><span data-i18n="composer">Compositor/a</span><input id="contribComposer" required maxlength="100" placeholder="Nombre del compositor" data-i18n-placeholder="composer_placeholder" /></label><label><span data-i18n="source_link">Fuente o enlace</span><input id="contribSource" required  placeholder="https://…" /></label></div>
+        <div class="form-row"><label><span data-i18n="composer">Compositor/a</span><input id="contribComposer" required maxlength="100" placeholder="Nombre del compositor" data-i18n-placeholder="composer_placeholder" /></label><label><span data-i18n="source_link">Fuente o procedencia</span><input id="contribSource" required type="text" maxlength="500" placeholder="Enlace HTTPS o creación propia generada con IA" data-i18n-placeholder="source_placeholder" /></label></div>
         <label><span data-i18n="edition_license">Licencia de la edición</span><select id="contribLicense" required><option value="" data-i18n="select_license">Selecciona una licencia</option><option value="public_domain_es" data-i18n="public_domain">Dominio público verificado en España</option><option value="cc0">Creative Commons CC0</option><option value="cc_by">Creative Commons CC BY</option><option value="cc_by_sa">Creative Commons CC BY-SA</option><option value="other_open" data-i18n="other_license">Otra licencia abierta (indicar en la fuente)</option></select></label>
         <label class="file-drop"><span data-i18n="pdf_file">Archivo PDF</span><input id="contribPdf" type="file" accept="application/pdf,.pdf" required /><span id="contribFileLabel" data-i18n="select_pdf_size">Selecciona un PDF de hasta 15 MB</span></label>
         <label class="rights-check"><input id="rightsCheck" type="checkbox" required /><span data-i18n="rights_confirm">Confirmo que tengo derecho a compartir esta edición y acepto que se publique gratis si supera la revisión.</span></label>
         <p id="uploadNotice" class="upload-notice">Al enviar una propuesta, el PDF se sube a Supabase para revisarlo. Tus partituras personales y el audio del micrófono no se suben.</p>
         <button class="primary-btn" type="submit"><span data-i18n="send_proposal">Enviar propuesta</span> <span>→</span></button>
+        <a id="proposalLogin" href="#cuenta" data-i18n="go_login">Ir a mi cuenta</a>
         <p id="contribStatus" class="form-status" role="status" data-i18n="draft_notice">Las propuestas se envían a revisión; solo las partituras aprobadas aparecen en el catálogo común.</p>
       </form>
     </section>
 
-    <section class="how-section" id="como-funciona"><div class="eyebrow" data-i18n="simple">SENCILLO, COMO DEBE SER</div><h2 data-i18n="steps_title">De la primera nota a la última página</h2><div class="steps"><div><span>01</span><h3 data-i18n="step1_title">Abre tu PDF</h3><p data-i18n="step1_desc">Usa una partitura que ya tengas. El archivo se abre localmente en la tablet.</p></div><div><span>02</span><h3 data-i18n="step2_title">Vincula el MusicXML</h3><p data-i18n="step2_desc">Permite comparar las notas escritas con las que detecta el micrófono.</p></div><div><span>03</span><h3 data-i18n="step3_title">Toca. Compás te sigue</h3><p data-i18n="step3_desc">Activa la escucha y la página avanza conforme progresa la melodía.</p></div></div></section>
+    <section class="how-section" id="como-funciona"><div class="eyebrow" data-i18n="simple">SENCILLO, COMO DEBE SER</div><h2 data-i18n="steps_title">De la primera nota a la última página</h2><div class="steps"><div><span>01</span><h3 data-i18n="step1_title">Abre tu PDF</h3><p data-i18n="step1_desc">Usa una partitura que ya tengas. El archivo se abre localmente en la tablet.</p></div><div><span>02</span><h3 data-i18n="step2_title">Activa el micrófono</h3><p data-i18n="step2_desc">Compás busca las notas de la página en tu dispositivo.</p></div><div><span>03</span><h3 data-i18n="step3_title">Toca. Compás te sigue</h3><p data-i18n="step3_desc">Activa la escucha y la página avanza conforme progresa la melodía.</p></div></div></section>
   </main>
   <footer><a class="brand" href="#inicio"><span class="brand-mark">𝄞</span><span>compás</span></a><span data-i18n="footer">Hecho para que la música no se detenga.</span><a href="#biblioteca"><span data-i18n="catalogs_licenses">Catálogos y licencias</span> ↑</a></footer>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-  <script src="app.js?v=9"></script>
+  <script src="reader-copy.js?v=11"></script>
+  <script src="score-reader.js?v=11"></script>
+  <script src="app.js?v=11"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase/config.js"></script>
-  <script src="supabase-client.js?v=4"></script>
+  <script src="supabase-client.js?v=11"></script>
 </body>
 </html>
