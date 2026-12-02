@@ -41,8 +41,6 @@
   let recoveryMode = false;
   let ownerAccess = false;
   let statusRequest = 0;
-  // Match the owner without publishing the email address. Supabase verifies the session.
-  const ownerEmailFingerprint = '1aa535213f7bc1e671d3bdfaac8d4c45413f3458e60fb13832268edb25dcdb68';
   const accountActions = $('signInBtn').parentElement;
   const resetButton = document.createElement('button');
   resetButton.type='button'; resetButton.id='resetPasswordBtn';
@@ -118,30 +116,10 @@
   function showOwnerAccess() {
     $('contributionCount').textContent = ownerAccessCopy[lang()] || ownerAccessCopy.es;
   }
-  async function hasVerifiedOwnerEmail(user) {
-    if (!user.email || !window.crypto?.subtle) return false;
-    const email = user.email.trim().toLowerCase();
-    const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
-    const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-    if (fingerprint !== ownerEmailFingerprint) return false;
-
-    const { data, error } = await client.auth.getUser();
-    const verifiedUser = data?.user;
-    return !error && verifiedUser?.id === user.id && Boolean(verifiedUser.email_confirmed_at)
-      && verifiedUser.email?.trim().toLowerCase() === email;
-  }
   async function refreshStatus() {
     const request = ++statusRequest;
     if (!client || !currentUser) {
       setReaderAccess(false, ready ? t('login') : t('setup'));
-      return;
-    }
-    const owner = await hasVerifiedOwnerEmail(currentUser).catch(() => false);
-    if (request !== statusRequest) return;
-    ownerAccess = owner;
-    if (ownerAccess) {
-      showOwnerAccess();
-      setReaderAccess(true, t('unlocked'));
       return;
     }
     const { data, error } = await client.rpc('my_contribution_status');
@@ -153,8 +131,10 @@
     }
     const result = Array.isArray(data) ? data[0] : data;
     const n = Number(result?.approved_count || 0);
-    const allowed = Boolean(result?.access_granted);
-    $('contributionCount').textContent = t('count').replace('{n}', String(n));
+    const allowed = result?.access_granted === true;
+    ownerAccess = allowed && result.required_count === 0;
+    if (ownerAccess) showOwnerAccess();
+    else $('contributionCount').textContent = t('count').replace('{n}', String(n));
     setReaderAccess(allowed, allowed ? t('unlocked') : t('locked'));
   }
   async function signIn() {
