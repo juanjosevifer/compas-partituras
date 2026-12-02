@@ -14,6 +14,12 @@
     de:{forgotPassword:'Passwort vergessen?',resetSent:'Wenn die E-Mail registriert ist, erhalten Sie einen Link zum Zurücksetzen.',recoveryPrompt:'Geben Sie ein neues Passwort mit mindestens 8 Zeichen ein.',newPassword:'Neues Passwort',savePassword:'Neues Passwort speichern',passwordUpdated:'Passwort geändert. Sie können sich jetzt anmelden.'}
   };
   Object.keys(recoveryCopy).forEach(code => Object.assign(copy[code], recoveryCopy[code]));
+  const ownerAccessCopy = {
+    es: 'Acceso completo al atril. Tu cuenta está exenta de aportar partituras.',
+    en: 'Full music stand access. Your account is exempt from submitting scores.',
+    fr: 'Accès complet au pupitre. Votre compte est dispensé de proposer des partitions.',
+    de: 'Voller Zugriff auf das Notenpult. Für dein Konto sind keine Beiträge erforderlich.',
+  };
   const uploadNotice = {
     es:'Al enviar una propuesta, el PDF se sube a Supabase para revisarlo. Tus partituras personales y el audio del micrófono no se suben.',
     en:'When you submit a proposal, its PDF is uploaded to Supabase for review. Personal scores and microphone audio are not uploaded.',
@@ -33,6 +39,10 @@
   let currentUser = null;
   let hasAccess = false;
   let recoveryMode = false;
+  let ownerAccess = false;
+  let statusRequest = 0;
+  // Match the owner without publishing the email address. Supabase verifies the session.
+  const ownerEmailFingerprint = '1aa535213f7bc1e671d3bdfaac8d4c45413f3458e60fb13832268edb25dcdb68';
   const accountActions = $('signInBtn').parentElement;
   const resetButton = document.createElement('button');
   resetButton.type='button'; resetButton.id='resetPasswordBtn';
@@ -64,6 +74,8 @@
   let uploading=false;
   function setReaderAccess(allowed, message) {
     hasAccess = allowed;
+    $('accountRequirement').hidden = ownerAccess;
+    $('accountSteps').hidden = ownerAccess;
     reader?.setAttribute('data-locked', allowed ? 'false' : 'true');
     const gate = $('accessGate');
     gate.hidden = allowed;
@@ -80,7 +92,13 @@
     document.dispatchEvent(new Event('compas-access'));
   }
   function setSignedInUI(user) {
+    const accountChanged = currentUser?.id !== user?.id || currentUser?.email !== user?.email;
     currentUser = user || null;
+    if (accountChanged) {
+      statusRequest++;
+      ownerAccess = false;
+      setReaderAccess(false, user ? t('locked') : t('login'));
+    }
     $('accountEmail').disabled = Boolean(user);
     $('accountPassword').hidden = Boolean(user) || recoveryMode;
     $('displayNameWrap').hidden = true;
@@ -93,17 +111,41 @@
     $('signOutBtn').hidden = !user;
     $('accountEmail').value = user?.email || '';
     $('accountPassword').value = '';
-    if (user) $('contributionCount').textContent = t('count').replace('{n}', '…');
+    if (ownerAccess) showOwnerAccess();
+    else if (user) $('contributionCount').textContent = t('count').replace('{n}', '…');
     else $('contributionCount').textContent = t('count').replace('{n}', '0');
   }
+  function showOwnerAccess() {
+    $('contributionCount').textContent = ownerAccessCopy[lang()] || ownerAccessCopy.es;
+  }
+  async function hasVerifiedOwnerEmail(user) {
+    if (!user.email || !window.crypto?.subtle) return false;
+    const email = user.email.trim().toLowerCase();
+    const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(email));
+    const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+    if (fingerprint !== ownerEmailFingerprint) return false;
+
+    const { data, error } = await client.auth.getUser();
+    const verifiedUser = data?.user;
+    return !error && verifiedUser?.id === user.id && Boolean(verifiedUser.email_confirmed_at)
+      && verifiedUser.email?.trim().toLowerCase() === email;
+  }
   async function refreshStatus() {
+    const request = ++statusRequest;
     if (!client || !currentUser) {
       setReaderAccess(false, ready ? t('login') : t('setup'));
       return;
     }
-    const userId=currentUser.id;
+    const owner = await hasVerifiedOwnerEmail(currentUser).catch(() => false);
+    if (request !== statusRequest) return;
+    ownerAccess = owner;
+    if (ownerAccess) {
+      showOwnerAccess();
+      setReaderAccess(true, t('unlocked'));
+      return;
+    }
     const { data, error } = await client.rpc('my_contribution_status');
-    if(currentUser?.id!==userId)return;
+    if (request !== statusRequest) return;
     if (error) {
       setReaderAccess(false, t('readError'));
       setStatus(error.message, true);
@@ -270,7 +312,8 @@
       updatePasswordButton.textContent = t('savePassword');
       newPasswordLabel.textContent = t('newPassword');
       $('uploadNotice').textContent = uploadNotice[lang()] || uploadNotice.es;
-      if (!currentUser) $('contributionCount').textContent = t('count').replace('{n}', '0');
+      if (ownerAccess) showOwnerAccess();
+      else if (!currentUser) $('contributionCount').textContent = t('count').replace('{n}', '0');
       if (!hasAccess) $('accessGate').textContent = ready ? (currentUser ? t('locked') : t('login')) : t('setup');
     };
     $('languageSelect').addEventListener('change', paint);

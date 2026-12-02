@@ -1,5 +1,5 @@
-const CACHE = 'compas-shell-v11';
-const FILES = ['./','./index.html','./styles.css?v=11','./contribute.css','./language.css','./supabase-ui.css','./reader-copy.js?v=11','./score-reader.js?v=11','./app.js?v=11','./supabase-client.js?v=11','./supabase/config.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
+const CACHE = 'compas-shell-v12';
+const FILES = ['./','./index.html','./styles.css?v=11','./contribute.css','./language.css','./supabase-ui.css','./reader-copy.js?v=11','./score-reader.js?v=11','./app.js?v=11','./supabase-client.js?v=12','./supabase/config.js','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(
   caches.open(CACHE).then(cache=>cache.addAll(FILES.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())
 ));
